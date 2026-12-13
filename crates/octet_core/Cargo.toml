@@ -1,0 +1,15 @@
+[package]
+name = "octet_core"
+description = "Core types for the octet engine: math, color and palettes, RNG, fixed-step time, data assets."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+ron.workspace = true
+log.workspace = true
+
+[lints]
+workspace = true

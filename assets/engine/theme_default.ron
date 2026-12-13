@@ -1,0 +1,13 @@
+// Default UI theme. Colors are names from the active palette.
+ThemeDef(
+    text: "white",
+    text_shadow: "void",
+    text_disabled: "grey",
+    panel: (fill: "ink", border: "void", highlight: "navy", shadow: "void"),
+    button: (fill: "slate", border: "void", highlight: "sky", shadow: "navy"),
+    button_hover: (fill: "sky", border: "void", highlight: "ice", shadow: "slate"),
+    button_pressed: (fill: "navy", border: "void", highlight: "slate", shadow: "ink"),
+    button_flash: (fill: "slate", border: "white", highlight: "white", shadow: "sky"),
+    button_padding: (6, 4),
+    flash_ticks: 6,
+)

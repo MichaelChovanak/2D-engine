@@ -1,0 +1,17 @@
+// Clicker main screen. Edit while the game runs: it reloads on save.
+// Node ids are referenced by src/lib.rs (labels it updates, buttons it listens to).
+UiDef(root: (kind: Group, padding: 6, children: [
+    (kind: Column(gap: 3), anchor: Top, offset: (0, 4), children: [
+        (id: Some("bits"), kind: Label(text: "0 BITS")),
+        (id: Some("rates"), kind: Label(text: "+1 PER CLICK")),
+    ]),
+    (id: Some("click"), kind: Button(text: "CLICK"), anchor: Center, offset: (-40, 6), size: Some((96, 40))),
+    (kind: Panel, anchor: Right, offset: (0, 6), padding: 5, children: [
+        (kind: Column(gap: 4), children: [
+            (kind: Label(text: "UPGRADES")),
+            (id: Some("buy_click"), kind: Button(text: "BETTER CLICK")),
+            (id: Some("buy_auto"), kind: Button(text: "AUTO BIT")),
+        ]),
+    ]),
+    (kind: Label(text: "F2 SCREENSHOT  ESC QUIT"), anchor: BottomLeft),
+]))

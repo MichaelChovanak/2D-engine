@@ -1,0 +1,27 @@
+// Headless smoke run. From the repo root:
+//   cargo run -p clicker -- --script games/clicker/scripts/smoke.ron --out target/octet-out/smoke
+// Writes screenshots (PNG) and state dumps (RON) to the --out directory.
+Script(steps: [
+    Wait(10),
+    Screenshot("start"),
+    ClickNode("click"),
+    ClickNode("click"),
+    ClickNode("click"),
+    Wait(4),
+    Screenshot("after_clicks"),
+    Dump("after_clicks"),
+    // Earn 10 bits and buy a better click (2 per click), earn 26 and buy an auto bit,
+    // then idle for ten minutes of game time (36,000 ticks at 60 per second).
+    ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"),
+    ClickNode("click"), ClickNode("click"),
+    ClickNode("buy_click"),
+    ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"),
+    ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"),
+    ClickNode("click"), ClickNode("click"), ClickNode("click"),
+    ClickNode("buy_auto"),
+    Wait(2),
+    Screenshot("bought"),
+    FastForward(36000),
+    Screenshot("ten_minutes"),
+    Dump("ten_minutes"),
+])

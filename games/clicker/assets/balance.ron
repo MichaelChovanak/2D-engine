@@ -1,0 +1,6 @@
+// Economy numbers. Costs grow by `cost_growth` (percent) per purchase.
+Balance(
+    click_upgrade_base_cost: 10,
+    auto_upgrade_base_cost: 25,
+    cost_growth: 150,
+)

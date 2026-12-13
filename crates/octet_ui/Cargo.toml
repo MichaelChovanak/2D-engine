@@ -1,0 +1,19 @@
+[package]
+name = "octet_ui"
+description = "Pixel UI toolkit for the octet engine: data-defined widget trees, layout, theming, input."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+octet_core.workspace = true
+octet_gfx.workspace = true
+serde.workspace = true
+log.workspace = true
+
+[dev-dependencies]
+ron.workspace = true
+
+[lints]
+workspace = true
