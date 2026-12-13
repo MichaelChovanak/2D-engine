@@ -1,0 +1,29 @@
+// Default UI theme. Colors are names from the active palette.
+// Button anatomy and animation are described in crates/octet_ui/src/button.rs.
+ThemeDef(
+    text: "white",
+    text_shadow: "void",
+    panel: (fill: "ink", border: "void", highlight: "navy", shadow: "void"),
+    buttons: {
+        // Cool slate buttons for ordinary actions.
+        "default": (
+            normal:   (face: "slate", highlight: "sky",   shade: "navy",  lip: "ink",  outline: "void", text: "white", text_shadow: "ink"),
+            hover:    (face: "slate", highlight: "ice",   shade: "navy",  lip: "ink",  outline: "void", text: "white", text_shadow: "ink"),
+            pressed:  (face: "slate", highlight: "slate", shade: "navy",  lip: "ink",  outline: "void", text: "white", text_shadow: "ink"),
+            disabled: (face: "navy",  highlight: "slate", shade: "ink",   lip: "void", outline: "void", text: "grey",  text_shadow: "ink"),
+        ),
+        // Warm accent for the one action a screen is about.
+        "primary": (
+            text_scale: 2,
+            ring: ["white", "white", "yellow", "orange", "red", "maroon"],
+            normal:   (face: "orange", highlight: "yellow", shade: "red",    lip: "maroon", outline: "void", text: "white", text_shadow: "maroon"),
+            hover:    (face: "orange", highlight: "white",  shade: "red",    lip: "maroon", outline: "void", text: "white", text_shadow: "maroon"),
+            pressed:  (face: "orange", highlight: "orange", shade: "red",    lip: "maroon", outline: "void", text: "white", text_shadow: "red"),
+            disabled: (face: "maroon", highlight: "red",    shade: "ink",    lip: "void",   outline: "void", text: "grey",  text_shadow: "ink"),
+        ),
+    },
+    button_padding: (8, 4),
+    button_depth: 3,
+    pop_ticks: 10,
+    pop_ring: ["white", "white", "ice", "sky", "slate", "navy"],
+)

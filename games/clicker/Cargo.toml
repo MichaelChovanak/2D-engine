@@ -1,0 +1,17 @@
+[package]
+name = "clicker"
+description = "First octet game: a pure number-goes-up clicker that exercises the UI toolkit."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+octet.workspace = true
+serde.workspace = true
+ron.workspace = true
+log.workspace = true
+
+[lints]
+workspace = true

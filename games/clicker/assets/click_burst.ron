@@ -1,0 +1,13 @@
+// Burst when the big button is clicked.
+ParticlePresetDef(
+    count: (18, 26),
+    speed: (40.0, 110.0),
+    direction: 270.0,
+    spread: 300.0,
+    lifetime: (0.35, 0.8),
+    gravity: 220.0,
+    drag: 1.5,
+    size: (1, 2),
+    spawn_radius: 2.0,
+    colors: ["white", "yellow", "orange", "red", "maroon"],
+)

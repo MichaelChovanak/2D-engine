@@ -1,0 +1,12 @@
+// Burst when an upgrade is bought.
+ParticlePresetDef(
+    count: (30, 40),
+    speed: (20.0, 70.0),
+    spread: 360.0,
+    lifetime: (0.4, 1.0),
+    gravity: -30.0,
+    drag: 2.0,
+    size: (1, 1),
+    spawn_radius: 6.0,
+    colors: ["white", "lime", "green", "teal"],
+)

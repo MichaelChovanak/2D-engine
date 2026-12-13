@@ -1,0 +1,23 @@
+// Default 16-color palette for the octet engine. Index 0 is the clear color.
+// Games can ship their own palette file; UI themes and particle presets refer to these names.
+PaletteDef(
+    name: "octet16",
+    colors: [
+        ("void",   "#0d0b14"),
+        ("ink",    "#1c1a2e"),
+        ("navy",   "#2b2d52"),
+        ("slate",  "#4a5280"),
+        ("sky",    "#5f9ed6"),
+        ("ice",    "#a8e0f0"),
+        ("white",  "#f4f1e6"),
+        ("grey",   "#8a8a9e"),
+        ("teal",   "#2f8f83"),
+        ("green",  "#6bc25a"),
+        ("lime",   "#c3e86a"),
+        ("yellow", "#ffd94a"),
+        ("orange", "#f5902f"),
+        ("red",    "#d8423b"),
+        ("maroon", "#7a2440"),
+        ("pink",   "#f27bb5"),
+    ],
+)

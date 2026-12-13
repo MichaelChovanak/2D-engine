@@ -1,0 +1,16 @@
+[package]
+name = "octet_gfx"
+description = "Software pixel canvas for the octet engine: primitives, bitmap fonts, frames, PNG export."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+octet_core.workspace = true
+serde.workspace = true
+log.workspace = true
+png.workspace = true
+
+[lints]
+workspace = true

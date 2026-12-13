@@ -1,0 +1,17 @@
+[package]
+name = "octet"
+description = "octet: a small 2D pixel-art engine. Facade crate that games depend on."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+octet_core.workspace = true
+octet_gfx.workspace = true
+octet_ui.workspace = true
+octet_fx.workspace = true
+octet_app.workspace = true
+
+[lints]
+workspace = true

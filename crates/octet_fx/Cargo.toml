@@ -1,0 +1,15 @@
+[package]
+name = "octet_fx"
+description = "Particle effects for the octet engine: data-driven presets, a pooled simulator, pixel drawing."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+octet_core.workspace = true
+octet_gfx.workspace = true
+serde.workspace = true
+
+[lints]
+workspace = true

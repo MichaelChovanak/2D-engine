@@ -1,0 +1,21 @@
+[package]
+name = "octet_app"
+description = "Window, GPU presentation, input and main loop for the octet engine (winit + wgpu)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+octet_core.workspace = true
+octet_gfx.workspace = true
+log.workspace = true
+env_logger.workspace = true
+winit.workspace = true
+wgpu.workspace = true
+pollster.workspace = true
+serde.workspace = true
+ron.workspace = true
+
+[lints]
+workspace = true

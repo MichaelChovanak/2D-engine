@@ -1,0 +1,37 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "games/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+octet_core = { path = "crates/octet_core" }
+octet_gfx = { path = "crates/octet_gfx" }
+octet_ui = { path = "crates/octet_ui" }
+octet_fx = { path = "crates/octet_fx" }
+octet_app = { path = "crates/octet_app" }
+octet = { path = "crates/octet" }
+
+serde = { version = "1", features = ["derive"] }
+ron = "0.12"
+log = "0.4"
+env_logger = "0.11"
+winit = "0.30"
+wgpu = "31"
+pollster = "1"
+bytemuck = { version = "1", features = ["derive"] }
+png = "0.18"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Keep debug builds fast enough to play.
+[profile.dev.package."*"]
+opt-level = 2
