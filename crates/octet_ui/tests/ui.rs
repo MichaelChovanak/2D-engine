@@ -48,13 +48,13 @@ fn click_needs_press_and_release_on_same_button() {
     ui.layout(Rect::new(0, 0, 100, 60), &font, &theme);
     let c = ui.rect("go").unwrap().center();
 
-    assert!(ui.update(&pointer(c.x, c.y, true, false)).is_empty());
-    let ev = ui.update(&pointer(c.x, c.y, false, true));
+    assert!(ui.update(&pointer(c.x, c.y, true, false), &theme).is_empty());
+    let ev = ui.update(&pointer(c.x, c.y, false, true), &theme);
     assert!(matches!(&ev[..], [UiEvent::Clicked { id, .. }] if id == "go"));
 
     // Press on the button, release elsewhere: no click.
-    ui.update(&pointer(c.x, c.y, true, false));
-    assert!(ui.update(&pointer(1, 59, false, true)).is_empty());
+    ui.update(&pointer(c.x, c.y, true, false), &theme);
+    assert!(ui.update(&pointer(1, 59, false, true), &theme).is_empty());
 }
 
 #[test]
@@ -74,4 +74,37 @@ fn set_text_relayouts_and_reload_keeps_text() {
 
     let mut canvas = Canvas::new(100, 60);
     ui.draw(&mut canvas, &font, &theme);
+}
+
+#[test]
+fn held_button_sinks_and_release_pops() {
+    let (font, theme) = assets();
+    let def: UiDef = ron::from_str(SCREEN).unwrap();
+    let mut ui = Ui::new(&def);
+    ui.layout(Rect::new(0, 0, 100, 60), &font, &theme);
+    let c = ui.rect("go").unwrap().center();
+    let held =
+        Input { pointer: Pointer { pos: Some(c), down: true, pressed: false, released: false }, ..Default::default() };
+
+    let render = |ui: &Ui| {
+        let mut canvas = Canvas::new(100, 60);
+        ui.draw(&mut canvas, &font, &theme);
+        canvas.as_rgba8()
+    };
+    let resting = render(&ui);
+    ui.update(&pointer(c.x, c.y, true, false), &theme);
+    for _ in 0..theme.button_depth {
+        ui.update(&held, &theme);
+    }
+    let pressed = render(&ui);
+    assert_ne!(resting, pressed, "holding the button changes how it looks");
+
+    ui.update(&pointer(c.x, c.y, false, true), &theme);
+    let popping = render(&ui);
+    // Let the release animation finish with the pointer away.
+    for _ in 0..theme.pop_ticks as i32 + theme.button_depth + 2 {
+        ui.update(&pointer(1, 59, false, false), &theme);
+    }
+    assert_ne!(popping, render(&ui), "the pop animation ends");
+    assert_eq!(resting, render(&ui), "the button returns to rest");
 }

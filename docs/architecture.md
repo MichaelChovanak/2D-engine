@@ -102,10 +102,19 @@ UI is the core of the first game and a high-return area, so it gets the most car
 - Game code never builds widgets. It calls `ui.set_text(id, ..)`, `set_enabled`, `set_visible`,
   reads `ui.rect(id)`, and handles `UiEvent::Clicked { id, rect }` from `ui.update(input)`.
 - A click is press and release on the same enabled button.
-- Styling is a `ThemeDef` (RON) of palette color names: panel and button frames per state
-  (normal, hover, pressed, flash), text colors, padding, flash length.
-- Juice lives in the engine, not each game: pressed buttons sink 1px, clicked buttons flash,
-  `Popups` floats "+5" text, `Shake` adds screen shake, particles burst at the pointer.
+- Styling is a `ThemeDef` (RON) of palette color names. Buttons pick a named style
+  (`Button(text: "GO", style: Some("primary"))`; "default" otherwise). A style has a look per
+  state (normal, hover, pressed, disabled), a label scale (2 for a screen's hero button) and
+  the colors of its click ring.
+- Button anatomy (`octet_ui/src/button.rs`): outline with clipped corners, a bevelled face
+  (light top/left, dark right, dithered step into shade rows, corner glint) standing on a lip
+  `button_depth` pixels tall. Motion is per tick, 1px per tick: hover lifts the face 1px, a
+  held button sinks into the lip, and release springs back with squash and stretch plus a
+  ring that expands and fades through the style's colors over `pop_ticks`.
+- Juice lives in the engine, not each game: the button animations above, `Popups` floats
+  "+5" text, `Shake` adds screen shake, particles burst at the pointer.
+- Check UI animation frame by frame with the `Frames` script step (see Validation), and
+  look at the frames before calling a visual change done.
 - `Ui::reload` swaps in an edited definition while keeping text and state by id.
 - Planned when a game needs them: tooltips, progress bars, scroll lists, tabs, sprite-based
   nine-slices, keyboard and gamepad focus navigation, big-number formatting helpers.
@@ -153,9 +162,14 @@ Michael should not be the quality gate. Every change must come with evidence an 
 5. **Scripted runs** for exploration and review: every game binary accepts
    `--script file.ron --out dir [--seed n]` and runs headless, no window or GPU needed. A
    script is a list of `Wait(n)`, `MoveTo((x, y))`, `Click((x, y))`, `ClickNode("id")`,
-   `Key(k)`, `FastForward(ticks)`, `Screenshot("name")` and `Dump("name")` steps. Screenshots
-   are PNGs at 3x; dumps are `Game::dump_state` as RON. Example:
-   `cargo run -p clicker -- --script games/clicker/scripts/smoke.ron --out target/octet-out/smoke`.
+   `Press((x, y))`, `PressNode("id")`, `Release`, `Key(k)`, `FastForward(ticks)`,
+   `Screenshot("name")`, `Frames("name", n)` (one PNG per tick for n ticks, to review an
+   animation) and `Dump("name")` steps. Screenshots are PNGs at 3x; dumps are
+   `Game::dump_state` as RON. Examples:
+   `cargo run -p clicker -- --script games/clicker/scripts/smoke.ron --out target/octet-out/smoke`
+   and `.../button_anim.ron` for a frame-by-frame button capture. To view many frames at once,
+   crop and tile them with ImageMagick:
+   `montage f_*.png -tile 8x -geometry +2+2 strip.png`.
 6. **Real window check** (when touching `octet_app`): in a Linux container,
    `apt-get install -y libxkbcommon-x11-0 libegl1 mesa-vulkan-drivers xdotool x11-apps imagemagick`
    then run the game under `xvfb-run -a -s "-screen 0 1400x800x24"`, drive the mouse with

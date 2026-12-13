@@ -19,12 +19,21 @@ pub enum Step {
     Click(IVec2),
     /// Click the center of a UI element the game reports through `Game::locate`.
     ClickNode(String),
+    /// Press the pointer at a position and hold it (one tick). Pair with `Release`.
+    Press(IVec2),
+    /// Press and hold on the center of a UI element (one tick).
+    PressNode(String),
+    /// Release a held pointer where it is (one tick).
+    Release,
     /// Press and release a key: two ticks.
     Key(Key),
     /// Run many ticks as fast as possible (no drawing). Same as `Wait`, named for intent.
     FastForward(u64),
     /// Draw and save `<out>/<name>.png` (canvas size, scaled 3x for viewing).
     Screenshot(String),
+    /// Save the next `n` frames as `<out>/<name>_000.png`, ... one tick apart, to check an
+    /// animation frame by frame. Runs `n` ticks.
+    Frames(String, u32),
     /// Save `Game::dump_state` to `<out>/<name>.ron`.
     Dump(String),
 }
@@ -98,11 +107,40 @@ impl<G: Game> Headless<G> {
         self.step(&release);
     }
 
+    /// Presses and holds the pointer for one tick.
+    pub fn press(&mut self, pos: IVec2) {
+        self.pointer = Some(pos);
+        let input = Input {
+            pointer: Pointer { pos: Some(pos), down: true, pressed: true, released: false },
+            ..Default::default()
+        };
+        self.step(&input);
+    }
+
+    /// Releases a held pointer where it is, for one tick.
+    pub fn release(&mut self) {
+        let input = Input {
+            pointer: Pointer { pos: self.pointer, down: false, pressed: false, released: true },
+            ..Default::default()
+        };
+        self.step(&input);
+    }
+
     /// Clicks the center of a UI element by id.
     pub fn click_node(&mut self, id: &str) -> Result<(), String> {
         let r = self.game.locate(id).ok_or_else(|| format!("game has no element {id:?}"))?;
         self.click(r.center());
         Ok(())
+    }
+
+    fn node_center(&self, id: &str) -> Result<IVec2, String> {
+        self.game.locate(id).map(|r| r.center()).ok_or_else(|| format!("game has no element {id:?}"))
+    }
+
+    /// Runs one tick, holding the pointer down if it is down.
+    fn hold_tick(&mut self, down: bool) {
+        let input = Input { pointer: Pointer { pos: self.pointer, down, ..Default::default() }, ..Default::default() };
+        self.step(&input);
     }
 
     pub fn key(&mut self, key: Key) {
@@ -123,14 +161,36 @@ impl<G: Game> Headless<G> {
 
     pub fn run_script(&mut self, script: &Script, out: &Path) -> Result<(), String> {
         std::fs::create_dir_all(out).map_err(|e| format!("{}: {e}", out.display()))?;
+        let mut held = false;
         for step in &script.steps {
             match step {
-                Step::Wait(n) => self.run_ticks(*n as u64),
+                Step::Wait(n) => (0..*n).for_each(|_| self.hold_tick(held)),
                 Step::FastForward(n) => self.run_ticks(*n),
                 Step::MoveTo(p) => self.move_to(*p),
                 Step::Click(p) => self.click(*p),
                 Step::ClickNode(id) => self.click_node(id)?,
                 Step::Key(k) => self.key(*k),
+                Step::Press(p) => {
+                    self.press(*p);
+                    held = true;
+                }
+                Step::PressNode(id) => {
+                    let p = self.node_center(id)?;
+                    self.press(p);
+                    held = true;
+                }
+                Step::Release => {
+                    self.release();
+                    held = false;
+                }
+                Step::Frames(name, n) => {
+                    for f in 0..*n {
+                        let path = out.join(format!("{name}_{f:03}.png"));
+                        self.render().write_png(&path, 3).map_err(|e| format!("{}: {e}", path.display()))?;
+                        self.hold_tick(held);
+                    }
+                    println!("frames {}/{name}_*.png ({n})", out.display());
+                }
                 Step::Screenshot(name) => {
                     let path = out.join(format!("{name}.png"));
                     self.render().write_png(&path, 3).map_err(|e| format!("{}: {e}", path.display()))?;

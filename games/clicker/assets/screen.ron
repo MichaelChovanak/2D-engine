@@ -5,7 +5,7 @@ UiDef(root: (kind: Group, padding: 6, children: [
         (id: Some("bits"), kind: Label(text: "0 BITS")),
         (id: Some("rates"), kind: Label(text: "+1 PER CLICK")),
     ]),
-    (id: Some("click"), kind: Button(text: "CLICK"), anchor: Center, offset: (-40, 6), size: Some((96, 40))),
+    (id: Some("click"), kind: Button(text: "CLICK", style: Some("primary")), anchor: Center, offset: (-40, 6), size: Some((96, 40))),
     (kind: Panel, anchor: Right, offset: (0, 6), padding: 5, children: [
         (kind: Column(gap: 4), children: [
             (kind: Label(text: "UPGRADES")),

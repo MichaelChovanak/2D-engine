@@ -184,7 +184,7 @@ impl Game for Clicker {
         self.canvas_size = ctx.canvas_size;
         self.refresh_ui();
         let pointer = ctx.input.pointer.pos;
-        for event in self.ui.update(ctx.input) {
+        for event in self.ui.update(ctx.input, &self.theme) {
             let UiEvent::Clicked { id, rect } = event;
             let at = pointer.unwrap_or(rect.center());
             match id.as_str() {

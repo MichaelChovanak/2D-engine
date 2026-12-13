@@ -1,4 +1,5 @@
 use crate::Theme;
+use crate::button::{ButtonAnim, draw_button};
 use octet_core::{IVec2, Input, Rect};
 use octet_gfx::{BitmapFont, Canvas, draw_frame};
 use serde::{Deserialize, Serialize};
@@ -36,8 +37,11 @@ pub enum NodeKind {
     Label {
         text: String,
     },
+    /// A clickable button. `style` names a button style in the theme ("default" if absent).
     Button {
         text: String,
+        #[serde(default)]
+        style: Option<String>,
     },
 }
 
@@ -87,7 +91,7 @@ pub(crate) struct Node {
     pub rect: Rect,
     pub enabled: bool,
     pub visible: bool,
-    pub flash: u8,
+    pub anim: ButtonAnim,
 }
 
 pub struct Ui {
@@ -123,7 +127,7 @@ impl Ui {
             rect: Rect::default(),
             enabled: true,
             visible: true,
-            flash: 0,
+            anim: ButtonAnim::default(),
         });
         let children: Vec<usize> = def.children.iter().map(|c| self.push(c)).collect();
         self.nodes[index].children = children;
@@ -198,30 +202,43 @@ impl Ui {
         }
     }
 
-    /// Routes one tick of input. Returns the events it produced.
-    pub fn update(&mut self, input: &Input) -> Vec<UiEvent> {
+    /// Routes one tick of input and advances button animations. Returns the events produced.
+    pub fn update(&mut self, input: &Input, theme: &Theme) -> Vec<UiEvent> {
         let mut events = Vec::new();
-        for n in &mut self.nodes {
-            n.flash = n.flash.saturating_sub(1);
-        }
         let p = input.pointer;
         self.hovered = p.pos.and_then(|pos| self.hit(0, pos));
         if p.pressed {
             self.pressed = self.hovered;
         }
+        let mut clicked = None;
         if p.released {
             if let (Some(down), Some(up)) = (self.pressed, self.hovered)
                 && down == up
             {
-                let n = &mut self.nodes[up];
-                n.flash = u8::MAX; // clamped to the theme in draw
-                if let Some(id) = &n.id {
-                    events.push(UiEvent::Clicked { id: id.clone(), rect: n.rect });
-                }
+                clicked = Some(up);
             }
             self.pressed = None;
         }
+        for i in 0..self.nodes.len() {
+            if matches!(self.nodes[i].kind, NodeKind::Button { .. }) {
+                let held = self.is_held(i);
+                let hovered = self.hovered == Some(i) && self.pressed.is_none();
+                self.nodes[i].anim.step(held, hovered, theme);
+            }
+        }
+        if let Some(i) = clicked {
+            let n = &mut self.nodes[i];
+            n.anim.click();
+            if let Some(id) = &n.id {
+                events.push(UiEvent::Clicked { id: id.clone(), rect: n.rect });
+            }
+        }
         events
+    }
+
+    /// Pressed on this button and the pointer is still over it.
+    fn is_held(&self, i: usize) -> bool {
+        self.pressed == Some(i) && self.hovered == Some(i)
     }
 
     /// Topmost enabled, visible button under `pos`, searching children after parents.
@@ -238,13 +255,7 @@ impl Ui {
         (matches!(n.kind, NodeKind::Button { .. }) && n.enabled && n.rect.contains(pos)).then_some(i)
     }
 
-    pub fn draw(&mut self, canvas: &mut Canvas, font: &BitmapFont, theme: &Theme) {
-        // Convert the "just clicked" marker into the theme's flash length.
-        for n in &mut self.nodes {
-            if n.flash == u8::MAX {
-                n.flash = theme.flash_ticks;
-            }
-        }
+    pub fn draw(&self, canvas: &mut Canvas, font: &BitmapFont, theme: &Theme) {
         self.draw_node(0, canvas, font, theme);
     }
 
@@ -260,29 +271,18 @@ impl Ui {
             NodeKind::Label { text } => {
                 font.draw_shadowed(canvas, text, r.pos(), theme.text, theme.text_shadow);
             }
-            NodeKind::Button { text } => {
-                let held = self.pressed == Some(i) && self.hovered == Some(i);
-                let (style, sink) = if !n.enabled {
-                    (&theme.button, 0)
-                } else if held {
-                    (&theme.button_pressed, 1)
-                } else if n.flash > 0 {
-                    (&theme.button_flash, 0)
+            NodeKind::Button { text, style } => {
+                let style = theme.button(style.as_deref());
+                let look = if !n.enabled {
+                    &style.disabled
+                } else if self.is_held(i) {
+                    &style.pressed
                 } else if self.hovered == Some(i) {
-                    (&theme.button_hover, 0)
+                    &style.hover
                 } else {
-                    (&theme.button, 0)
+                    &style.normal
                 };
-                // Unpressed buttons sit 1px above a drop shadow; pressed ones sink onto it.
-                let face = Rect::new(r.x, r.y + sink, r.w, r.h - 1);
-                if sink == 0 {
-                    canvas.hline(r.x + 1, r.right() - 2, r.bottom() - 1, theme.text_shadow);
-                }
-                draw_frame(canvas, face, style);
-                let size = font.measure(text);
-                let at = IVec2::new(face.x + (face.w - size.x) / 2, face.y + (face.h - size.y) / 2);
-                let color = if n.enabled { theme.text } else { theme.text_disabled };
-                font.draw_shadowed(canvas, text, at, color, theme.text_shadow);
+                draw_button(canvas, r, text, style.text_scale, look, &style.ring, n.anim, font, theme);
             }
         }
         for &c in &n.children {
@@ -293,13 +293,13 @@ impl Ui {
 
 fn text_of(kind: &NodeKind) -> Option<&str> {
     match kind {
-        NodeKind::Label { text } | NodeKind::Button { text } => Some(text),
+        NodeKind::Label { text } | NodeKind::Button { text, .. } => Some(text),
         _ => None,
     }
 }
 
 fn set_text_of(kind: &mut NodeKind, new: String) {
-    if let NodeKind::Label { text } | NodeKind::Button { text } = kind {
+    if let NodeKind::Label { text } | NodeKind::Button { text, .. } = kind {
         *text = new;
     }
 }

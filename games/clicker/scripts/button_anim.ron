@@ -1,0 +1,23 @@
+// Frame-by-frame capture of the button animations, for checking how they feel.
+//   cargo run -p clicker -- --script games/clicker/scripts/button_anim.ron --out target/octet-out/anim
+Script(steps: [
+    Wait(5),
+    Screenshot("rest"),
+    MoveTo((128, 90)),
+    Frames("hover", 3),
+    PressNode("click"),
+    Frames("press", 4),
+    Release,
+    Frames("release", 12),
+    // Earn enough for an upgrade so the default style is shown enabled.
+    ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"),
+    ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"), ClickNode("click"),
+    Wait(60),
+    MoveTo((10, 170)),
+    Wait(4),
+    Screenshot("affordable"),
+    PressNode("buy_click"),
+    Frames("press_default", 3),
+    Release,
+    Frames("release_default", 10),
+])

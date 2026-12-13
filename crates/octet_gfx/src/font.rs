@@ -108,12 +108,25 @@ impl BitmapFont {
 
     /// Draws `text` with its top-left at `pos`.
     pub fn draw(&self, canvas: &mut Canvas, text: &str, pos: IVec2, color: Rgba) {
+        self.draw_scaled(canvas, text, pos, color, 1);
+    }
+
+    /// Size of `text` drawn at an integer `scale`.
+    pub fn measure_scaled(&self, text: &str, scale: u32) -> IVec2 {
+        let s = self.measure(text);
+        IVec2::new(s.x * scale as i32, s.y * scale as i32)
+    }
+
+    /// Draws `text` with every font pixel enlarged to `scale` x `scale` canvas pixels. Use 2x
+    /// for headings and hero buttons; it keeps the pixel look, unlike a second, smoother font.
+    pub fn draw_scaled(&self, canvas: &mut Canvas, text: &str, pos: IVec2, color: Rgba, scale: u32) {
+        let k = scale.max(1) as i32;
         let mut x = pos.x;
         let mut y = pos.y;
         for ch in text.chars() {
             if ch == '\n' {
                 x = pos.x;
-                y += self.line_height as i32;
+                y += self.line_height as i32 * k;
                 continue;
             }
             if ch != ' '
@@ -122,13 +135,35 @@ impl BitmapFont {
                 for (row, mask) in g.rows.iter().enumerate() {
                     for col in 0..g.width {
                         if mask & (1 << col) != 0 {
-                            canvas.set(x + col as i32, y + row as i32, color);
+                            let (px, py) = (x + col as i32 * k, y + row as i32 * k);
+                            if k == 1 {
+                                canvas.set(px, py, color);
+                            } else {
+                                canvas.fill_rect(octet_core::Rect::new(px, py, k, k), color);
+                            }
                         }
                     }
                 }
             }
-            x += self.advance(ch) as i32;
+            x += self.advance(ch) as i32 * k;
         }
+    }
+
+    /// Scaled text with a drop shadow. At 1x the shadow sits 1px down-right; larger text gets
+    /// a shadow straight down by `scale` pixels, which reads as an extruded, chunky label.
+    pub fn draw_shadowed_scaled(
+        &self,
+        canvas: &mut Canvas,
+        text: &str,
+        pos: IVec2,
+        color: Rgba,
+        shadow: Rgba,
+        scale: u32,
+    ) {
+        let k = scale.max(1) as i32;
+        let offset = if k == 1 { IVec2::new(1, 1) } else { IVec2::new(0, k) };
+        self.draw_scaled(canvas, text, pos + offset, shadow, scale);
+        self.draw_scaled(canvas, text, pos, color, scale);
     }
 
     /// Draws `text` with a 1px drop shadow below-right, the usual way to keep pixel text

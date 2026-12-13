@@ -21,9 +21,13 @@ fn measure(nodes: &[Node], i: usize, font: &BitmapFont, theme: &Theme, sizes: &m
     let visible = |k: usize| nodes[n.children[k]].visible;
     let content = match &n.kind {
         NodeKind::Label { text } => font.measure(text) + IVec2::new(1, 1), // +1 for the shadow
-        NodeKind::Button { text } => {
-            // +1 height for the drop shadow under the face.
-            font.measure(text) + theme.button_padding + theme.button_padding + IVec2::new(0, 1)
+        NodeKind::Button { text, style } => {
+            // Face (label + padding + 1px outline per side) plus the lip underneath.
+            let scale = theme.button(style.as_deref()).text_scale;
+            font.measure_scaled(text, scale)
+                + theme.button_padding
+                + theme.button_padding
+                + IVec2::new(2, 2 + theme.button_depth)
         }
         NodeKind::Column { gap } => {
             let vis: Vec<IVec2> = (0..child_sizes.len()).filter(|&k| visible(k)).map(|k| child_sizes[k]).collect();
